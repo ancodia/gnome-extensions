@@ -67,7 +67,7 @@ export default class FileWindowManagerPreferences extends ExtensionPreferences {
         const keyGroup = new Adw.PreferencesGroup({
             title: 'Keyboard shortcut',
             description: 'Toggles "keep open" on the focused file manager window. ' +
-                'Format: <Super><Alt>k. Leave empty to disable.',
+                'Format: &lt;Super&gt;&lt;Alt&gt;k. Leave empty to disable.',
         });
         page.add(keyGroup);
 

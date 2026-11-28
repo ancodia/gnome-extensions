@@ -21,6 +21,11 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 
 const IDLE_CHECK_SECONDS = 30;
 const CLOSE_REQUEST_TTL_US = 5 * 1_000_000;
+// Pin badge placement, relative to the window frame's top-right corner.
+// The window controls (minimize/maximize/close) take roughly the last 110px.
+const BADGE_SIZE = 16;
+const BADGE_RIGHT_OFFSET = 130;
+const BADGE_TOP_OFFSET = 14;
 
 const Indicator = GObject.registerClass(
 class FileWindowIndicator extends PanelMenu.Button {
@@ -174,6 +179,7 @@ export default class FileWindowManagerExtension extends Extension {
         for (const [win, entry] of this._watched) {
             for (const id of entry.signals)
                 win.disconnect(id);
+            this._removeBadge(entry);
         }
         this._watched = null;
         this._lastFocused = null;
@@ -202,6 +208,7 @@ export default class FileWindowManagerExtension extends Extension {
         if (!info)
             return;
         info.kept = kept;
+        this._updateBadge(win);
         this._indicator.updateSummary();
         if (!kept)
             this._enforceLimit(null);
@@ -242,6 +249,8 @@ export default class FileWindowManagerExtension extends Extension {
             // On Wayland the app id can arrive after the window is created.
             win.connect('notify::wm-class', () => this._classify(win)),
             win.connect('notify::gtk-application-id', () => this._classify(win)),
+            win.connect('size-changed', () => this._positionBadge(win)),
+            win.connect('position-changed', () => this._positionBadge(win)),
             win.connect('unmanaged', () => this._unwatch(win)));
         this._watched.set(win, entry);
         this._classify(win);
@@ -253,6 +262,7 @@ export default class FileWindowManagerExtension extends Extension {
             return;
         for (const id of entry.signals)
             win.disconnect(id);
+        this._removeBadge(entry);
         this._watched.delete(win);
         if (this._lastFocused === win)
             this._lastFocused = null;
@@ -274,6 +284,7 @@ export default class FileWindowManagerExtension extends Extension {
             this._enforceLimit(win);
         } else if (!isFm && entry.info) {
             entry.info = null;
+            this._removeBadge(entry);
             this._indicator.refreshIfOpen();
         }
     }
@@ -299,6 +310,52 @@ export default class FileWindowManagerExtension extends Extension {
             appId?.replace(/\.desktop$/, ''),
         ];
         return ids.some(id => id && wanted.has(id.toLowerCase()));
+    }
+
+    // ---- "kept" badge drawn on the window ----
+
+    _updateBadge(win) {
+        const entry = this._watched.get(win);
+        if (!entry)
+            return;
+        if (!entry.info?.kept) {
+            this._removeBadge(entry);
+            return;
+        }
+        const actor = win.get_compositor_private();
+        if (!actor)
+            return;
+        if (!entry.badge) {
+            entry.badge = new St.Icon({
+                icon_name: 'view-pin-symbolic',
+                icon_size: BADGE_SIZE,
+                style_class: 'fwm-badge',
+                reactive: false,
+            });
+            actor.add_child(entry.badge);
+        }
+        this._positionBadge(win);
+    }
+
+    _positionBadge(win) {
+        const badge = this._watched.get(win)?.badge;
+        const actor = win.get_compositor_private();
+        if (!badge || !actor)
+            return;
+        const frame = win.get_frame_rect();
+        const buf = win.get_buffer_rect();
+        // Child coordinates are relative to the actor, whose origin is the buffer's.
+        badge.set_position(
+            frame.x - buf.x + frame.width - BADGE_RIGHT_OFFSET,
+            frame.y - buf.y + BADGE_TOP_OFFSET);
+        badge.visible = !win.fullscreen;
+    }
+
+    _removeBadge(entry) {
+        if (entry.badge) {
+            entry.badge.destroy();
+            entry.badge = null;
+        }
     }
 
     _onFocusChanged() {
