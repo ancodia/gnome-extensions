@@ -1,0 +1,8 @@
+{
+  "uuid": "file-window-manager@local",
+  "name": "File Window Manager",
+  "description": "Counts open file manager windows, closes them automatically or on demand, and lets you mark windows to keep open until you close them yourself.",
+  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "settings-schema": "org.gnome.shell.extensions.file-window-manager",
+  "version-name": "1.0"
+}

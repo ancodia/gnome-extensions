@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.file-window-manager"
+          path="/org/gnome/shell/extensions/file-window-manager/">
+
+    <key name="auto-close" type="b">
+      <default>false</default>
+      <summary>Automatically close file manager windows that are not marked keep-open</summary>
+    </key>
+
+    <key name="max-windows" type="i">
+      <default>3</default>
+      <summary>Maximum number of non-kept windows; the oldest are closed beyond this (0 = no limit)</summary>
+      <range min="0" max="50"/>
+    </key>
+
+    <key name="idle-minutes" type="i">
+      <default>0</default>
+      <summary>Close non-kept windows that have not been focused for this many minutes (0 = off)</summary>
+      <range min="0" max="1440"/>
+    </key>
+
+    <key name="file-manager-classes" type="as">
+      <default>['org.gnome.Nautilus', 'nautilus', 'nemo', 'thunar', 'pcmanfm', 'pcmanfm-qt', 'org.kde.dolphin', 'caja']</default>
+      <summary>Window class / app IDs treated as file manager windows</summary>
+    </key>
+
+    <key name="toggle-keep-shortcut" type="as">
+      <default><![CDATA[['<Super><Alt>k']]]></default>
+      <summary>Shortcut that toggles keep-open on the focused file manager window</summary>
+    </key>
+  </schema>
+</schemalist>
