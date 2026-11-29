@@ -1,2 +1,2 @@
-schemas/gschemas.compiled
+extensions/*/schemas/gschemas.compiled
 *.zip

@@ -1,48 +1,45 @@
-# File Window Manager
+# gnome-extensions
 
-A GNOME Shell extension (GNOME 45–50) that keeps file manager windows under control.
+My custom GNOME Shell extensions.
 
-- The panel indicator shows how many file manager windows are open (and how many are kept).
-- The menu lists each window with a **keep open** switch, a jump button and a close button.
-- **Close all except kept** closes every window not marked keep-open.
-- Optional **auto-close**:
-  - a max-window limit: when more non-kept windows are open, the oldest close first;
-  - an idle timeout: non-kept windows not focused for N minutes are closed.
-- Kept windows are never closed by the extension.
-- A keyboard shortcut (default `<Super><Alt>k`) toggles keep-open on the focused file manager window.
+| Extension | What it does |
+|---|---|
+| [`file-window-manager@local`](extensions/file-window-manager@local/README.md) | Counts open file manager windows, closes them automatically or on demand, and lets you keep chosen ones open. |
+
+## Layout
+
+```
+install.sh        shared installer
+shared/           helper modules copied into every installed extension
+extensions/<uuid>/  one directory per extension (extension.js, metadata.json, schemas/, ...)
+```
 
 ## Install
 
 ```sh
-./install.sh
+./install.sh                          # every extension
+./install.sh file-window-manager@local   # only the named ones
 ```
 
-Then log out and back in (on Wayland, new extensions load only at login) and run:
+The script copies each extension (plus the modules in `shared/`) to `~/.local/share/gnome-shell/extensions/<uuid>/`, compiles its GSettings schema and tries to enable it. On Wayland, log out and back in afterwards; new or changed extensions are only picked up at login.
 
-```sh
-gnome-extensions enable file-window-manager@local
-```
+## GNOME Shell upgrades
 
-## Settings
+After a GNOME Shell upgrade an extension can show as disabled in Extensions Manager even though its toggle is on. `gnome-extensions info <uuid>` then reports `State: OUT OF DATE`. GNOME refuses to load an extension whose `metadata.json` doesn't list the running shell's major version in `shell-version`. This happened with the 50 to 51 upgrade.
 
-Open from the indicator menu (**Settings…**) or `gnome-extensions prefs file-window-manager@local`.
+Two fixes:
 
-| Key | Default | Meaning |
-|---|---|---|
-| `auto-close` | `false` | Master switch for automatic closing |
-| `max-windows` | `3` | Max non-kept windows; oldest closed beyond this (0 = no limit) |
-| `idle-minutes` | `0` | Close non-kept windows unfocused this long (0 = off) |
-| `file-manager-classes` | Nautilus, Nemo, Thunar, PCManFM, Dolphin, Caja | Window classes / app IDs treated as file managers |
-| `toggle-keep-shortcut` | `<Super><Alt>k` | Shortcut toggling keep-open (empty = disabled) |
+- **Turn off version validation** (used on this machine). One command, covers every extension and future upgrades:
 
-To find a window's class, press Alt+F2, run `lg`, and open the Windows tab.
+  ```sh
+  gsettings set org.gnome.shell disable-extension-version-validation true
+  ```
 
-## How it works
+  This is global, so it applies to all extensions, not just these. An extension that really is incompatible then shows as `ERROR` instead of being skipped silently.
 
-- `extension.js` tracks every window, classifying it as a file manager by class, instance, GTK application id or desktop app id. Dialogs, transient and skip-taskbar windows are ignored.
-- Closing sends a normal close request, so apps can still show a confirmation. A request the app ignores expires after 5 seconds, after which the window can be retried by auto-close or "Close all".
-- The idle check runs every 30 seconds.
-- `prefs.js` is the Adwaita preferences window; `schemas/` holds the GSettings schema.
+- **Per extension**: add the new major version to `shell-version` in the extension's `metadata.json` and run `./install.sh` again.
+
+Either way, log out and back in afterwards.
 
 ## Development
 
