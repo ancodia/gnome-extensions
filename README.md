@@ -5,6 +5,7 @@ My custom GNOME Shell extensions.
 | Extension | What it does |
 |---|---|
 | [`file-window-manager@local`](extensions/file-window-manager@local/README.md) | Counts open file manager windows, closes them automatically or on demand, and lets you keep chosen ones open. |
+| [`always-on-top@local`](extensions/always-on-top@local/README.md) | Super+T toggles always-on-top on the focused window; on-top windows get a badge. |
 
 ## Layout
 

@@ -1,0 +1,8 @@
+{
+  "uuid": "always-on-top@local",
+  "name": "Always on Top",
+  "description": "Toggle always-on-top for the focused window with Super+T, and show a badge on windows that are on top.",
+  "shell-version": ["45", "46", "47", "48", "49", "50", "51"],
+  "settings-schema": "org.gnome.shell.extensions.always-on-top",
+  "version-name": "1.0"
+}
